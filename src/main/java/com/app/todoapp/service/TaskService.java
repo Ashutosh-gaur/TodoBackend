@@ -2,16 +2,23 @@ package com.app.todoapp.service;
 
 import java.util.List;
 
+import com.app.todoapp.dtos.TaskDto;
+import com.app.todoapp.entity.Category;
 import com.app.todoapp.entity.Task;
+
 
 public interface TaskService {
 
-	 List<Task> getAllTask();
+	 List<TaskDto> getAllTask();
 
 	 void  addTask(Task task);
 
-	List<Task> deleteTask(Long index);
+	 List<TaskDto>  deleteTask(Long index);
 
-	Task CompleteOrNotTask(Long id);
+	TaskDto CompleteOrNotTask(Long id);
+
+	TaskDto  updateCategory(Long id, Category category);
+
+	TaskDto editTaskTitle(Long id, String title);
 
 }
