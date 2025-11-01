@@ -159,8 +159,13 @@ public class TaskServiceImp implements TaskService {
 		dto.setId(savedTask.getId());
 		dto.setTitle(savedTask.getTitle());
 		dto.setCompleted(savedTask.getCompleted());
-		dto.setCategoryName(savedTask.getCategory().getName());
-		dto.setCategoryId(savedTask.getCategory().getId());
+		
+		if (savedTask.getCategory() != null) {
+		    dto.setCategoryName(savedTask.getCategory().getName());
+		    dto.setCategoryId(savedTask.getCategory().getId());
+		}
+
+		
 		
 		return dto;
 	}
