@@ -5,7 +5,6 @@ public class TaskDto {
 	private long id;
 	private String title;
 	private String completed;
-	private Long CategoryId;
 	private String CategoryName;
 	public long getId() {
 		return id;
@@ -24,12 +23,6 @@ public class TaskDto {
 	}
 	public void setCompleted(String completed) {
 		this.completed = completed;
-	}
-	public Long getCategoryId() {
-		return CategoryId;
-	}
-	public void setCategoryId(Long categoryId) {
-		CategoryId = categoryId;
 	}
 	public String getCategoryName() {
 		return CategoryName;

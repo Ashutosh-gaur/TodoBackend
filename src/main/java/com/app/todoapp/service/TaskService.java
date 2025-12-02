@@ -6,19 +6,19 @@ import com.app.todoapp.dtos.TaskDto;
 import com.app.todoapp.entity.Category;
 import com.app.todoapp.entity.Task;
 
-
 public interface TaskService {
 
-	 List<TaskDto> getAllTask();
+	List<Task> getAllTask();
 
-	 void  addTask(Task task);
+	void deleteTask(Long id);
 
-	 List<TaskDto>  deleteTask(Long index);
+	Task CompleteOrNotTask(Long id);
 
-	TaskDto CompleteOrNotTask(Long id);
+	TaskDto updateCategory(Long id, Category category);
 
-	TaskDto  updateCategory(Long id, Category category);
 
-	TaskDto editTaskTitle(Long id, String title);
+	Task addTask(Long categoryId, Task task);
+
+	Task editTask(Long id, Long categoryId, Task task);
 
 }

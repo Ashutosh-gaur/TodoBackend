@@ -1,8 +1,8 @@
 package com.app.todoapp.service;
 
-import java.util.List;
-
 import com.app.todoapp.entity.Category;
+import java.util.List;
+import java.util.Optional;
 
 public interface CategoryService {
 
@@ -11,5 +11,9 @@ public interface CategoryService {
 	public Category add(Category category);
 
 	public List<Category> deleteCategory(Long id);
+
+	Category getCategory(Long id);
+
+	public Category updateCategory(Long id, Category category);
 
 }

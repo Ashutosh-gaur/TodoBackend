@@ -22,7 +22,7 @@ import com.app.todoapp.entity.Task;
 import com.app.todoapp.service.TaskService;
 
 @RestController
-@RequestMapping("task")
+@RequestMapping("/task")
 public class TaskController {
 
 	private TaskService taskService;
@@ -31,42 +31,41 @@ public class TaskController {
 		this.taskService = taskService;
 	}
 
-	@PostMapping("addTask")
-	public ResponseEntity<Task> addTask(@RequestBody Task task) {
+	@PostMapping("/addTask/{categoryId}")
+	public ResponseEntity<Task> addTask(@PathVariable long categoryId, @RequestBody Task task) {
 
-		taskService.addTask(task);
-		ResponseEntity<Task> response = ResponseEntity.status(HttpStatus.CREATED).body(task);
+		Task savedTask = taskService.addTask(categoryId, task);
+		ResponseEntity<Task> response = ResponseEntity.status(HttpStatus.CREATED).body(savedTask);
 
 		return response;
 
 	}
 
-	@GetMapping("getTasks")
-	public ResponseEntity<List<TaskDto>> getTasks() {
+	@GetMapping("/getTasks")
+	public ResponseEntity<List<Task>> getTasks() {
 
-		List<TaskDto> tasks = taskService.getAllTask();
-		ResponseEntity<List<TaskDto>> response = ResponseEntity.status(HttpStatus.OK).body(tasks);
+		List<Task> tasks = taskService.getAllTask();
+		ResponseEntity<List<Task>> response = ResponseEntity.status(HttpStatus.OK).body(tasks);
 		return response;
 
 	}
 
 	@DeleteMapping("deleteTask/{id}")
-	ResponseEntity<List<TaskDto>> deleteTask(@PathVariable Long id) {
+	public ResponseEntity<?> deleteTask(@PathVariable Long id) {
 
-		List<TaskDto> filteredList = taskService.deleteTask(id);
-		ResponseEntity<List<TaskDto>> response = ResponseEntity.status(HttpStatus.OK).body(filteredList);
-		return response;
+		taskService.deleteTask(id);
+
+		return new ResponseEntity<>(HttpStatus.OK);
 
 	}
 
-	@PutMapping("updateTask/{id}")
-	public ResponseEntity<TaskDto> isCompleteOrNotTask(@PathVariable Long id) {
+	@PutMapping("changeTaskStatus/{id}")
+	public ResponseEntity<?> isCompleteOrNotTask(@PathVariable Long id) {
 
-		TaskDto task = taskService.CompleteOrNotTask(id);
-		if (task == null) {
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-		}
-		return ResponseEntity.ok(task);
+		Task task = taskService.CompleteOrNotTask(id);
+
+		return new ResponseEntity<>(task, HttpStatus.OK);
+
 	}
 
 	@PutMapping("updateCatagory/{id}")
@@ -79,13 +78,11 @@ public class TaskController {
 		return ResponseEntity.ok(task);
 	}
 
-	@PutMapping("editTask/{id}")
-	public ResponseEntity<TaskDto> editTaskTitle(@PathVariable Long id, @RequestBody Task updatedTask) {
-		TaskDto task = taskService.editTaskTitle(id, updatedTask.getTitle());
-		if (task == null) {
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-			
-		}
+	@PutMapping("editTask/{taskId}/{categoryId}")
+	public ResponseEntity<Task> editTask(@PathVariable Long taskId, @PathVariable Long categoryId,
+			@RequestBody Task updatedTask) {
+		Task task = taskService.editTask(taskId, categoryId, updatedTask);
+
 		return ResponseEntity.ok(task);
 	}
 
