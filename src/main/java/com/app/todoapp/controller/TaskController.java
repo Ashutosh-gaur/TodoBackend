@@ -17,9 +17,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.app.todoapp.dtos.TaskDto;
+import com.app.todoapp.dtos.TaskEditRequest;
 import com.app.todoapp.entity.Category;
 import com.app.todoapp.entity.Task;
+import com.app.todoapp.entity.UserEntity;
 import com.app.todoapp.service.TaskService;
+import com.app.todoapp.service.UserService;
 
 @RestController
 @RequestMapping("/task")
@@ -27,14 +30,17 @@ public class TaskController {
 
 	private TaskService taskService;
 
+	@Autowired
+	UserService userservice;
+
 	TaskController(TaskService taskService) {
 		this.taskService = taskService;
 	}
 
 	@PostMapping("/addTask/{categoryId}")
-	public ResponseEntity<Task> addTask(@PathVariable long categoryId, @RequestBody Task task) {
+	public ResponseEntity<Task> addTask(@PathVariable Long categoryId, @RequestBody Task task) {
 
-		Task savedTask = taskService.addTask(categoryId, task);
+		Task savedTask = taskService.addTask(categoryId,task);
 		ResponseEntity<Task> response = ResponseEntity.status(HttpStatus.CREATED).body(savedTask);
 
 		return response;
@@ -68,22 +74,12 @@ public class TaskController {
 
 	}
 
-	@PutMapping("updateCatagory/{id}")
-	public ResponseEntity<TaskDto> updateCategory(@PathVariable Long id, @RequestBody Category category) {
+	@PutMapping("editTask/{taskId}")
+	public ResponseEntity<Task> editTask(@PathVariable Long taskId,
+			@RequestBody TaskEditRequest updatedTask) {
+		taskService.editTask(taskId,  updatedTask);
 
-		TaskDto task = taskService.updateCategory(id, category);
-		if (task == null) {
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-		}
-		return ResponseEntity.ok(task);
-	}
-
-	@PutMapping("editTask/{taskId}/{categoryId}")
-	public ResponseEntity<Task> editTask(@PathVariable Long taskId, @PathVariable Long categoryId,
-			@RequestBody Task updatedTask) {
-		Task task = taskService.editTask(taskId, categoryId, updatedTask);
-
-		return ResponseEntity.ok(task);
+		return ResponseEntity.status(HttpStatus.OK).build();
 	}
 
 }

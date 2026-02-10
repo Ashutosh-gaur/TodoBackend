@@ -9,12 +9,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.app.todoapp.dtos.TaskDto;
+import com.app.todoapp.dtos.TaskEditRequest;
 import com.app.todoapp.entity.Category;
 import com.app.todoapp.entity.Task;
+import com.app.todoapp.entity.UserEntity;
 import com.app.todoapp.exception.NoTaskFound;
 import com.app.todoapp.repository.CategoryRepository;
 import com.app.todoapp.repository.TaskRepository;
+import com.app.todoapp.repository.UserRepository;
 import com.app.todoapp.service.TaskService;
+import com.app.todoapp.service.UserService;
 
 @Service
 public class TaskServiceImp implements TaskService {
@@ -23,51 +27,47 @@ public class TaskServiceImp implements TaskService {
 	private TaskRepository taskRepository;
 	@Autowired
 	private CategoryRepository categoryRepository;
+	@Autowired
+	private UserRepository userRepository;
+	@Autowired
+	UserService userService;
 
 	public List<Task> getAllTask() {
-		// TODO Auto-generated method stub
-		List<Task> tasks = taskRepository.findAll();
+		UserEntity user = userService.getLoginUser();
+		List<Task> tasks = user.getTaskList();
 		return tasks;
 	}
 
 	@Override
-	public Task addTask(Long categoryId, Task task) {
+	public Task addTask(Long CategoryId, Task task) {
 
 		Task savedTask = null;
 
 		try {
 
 			// 1️⃣ Category find karo
-			Category category = categoryRepository.findById(categoryId).orElse(null);
+			Category category = categoryRepository.findById(CategoryId).orElse(null);
 
-//			System.out.println("category" + category);
+			UserEntity user = userService.getLoginUser();
 
-			if (category != null) {
+			if (category != null && user != null) {
 
 				task.setCategory(category);
+				task.setUser(user);
 				savedTask = taskRepository.save(task);
 				category.getTasklist().add(savedTask);
+				user.getTaskList().add(savedTask);
+				userRepository.save(user);
 
-			} else {
+			}
 
-				if (task.getCategory() != null) {
-					Category newCategory = task.getCategory();
-					category = categoryRepository.save(newCategory);
+			else {
 
-					task.setCategory(newCategory);
-					savedTask = taskRepository.save(task);
-					category.getTasklist().add(savedTask);
-
-//					Task newTask = new Task();
-//					newTask.setTitle(task.getTitle());
-//					newTask.setCompleted(task.getCompleted());
-//					newTask.setCategory(category);
-//					newCategory.getTasklist().add(newTask);
-//					savedTask = taskRepository.save(newTask);
-
-				}
-
+				task.setUser(user);
 				savedTask = taskRepository.save(task);
+				user.getTaskList().add(savedTask);
+				userRepository.save(user);
+
 			}
 
 		} catch (Exception ex) {
@@ -81,25 +81,22 @@ public class TaskServiceImp implements TaskService {
 	}
 
 	@Override
-	public TaskDto updateCategory(Long id, Category category) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
 	public void deleteTask(Long id) {
 
 		try {
 			Task task = taskRepository.findById(id).orElseThrow(() -> new NoTaskFound("Task not found"));
 
 			Category category = task.getCategory();
+			UserEntity user = userService.getLoginUser();
 
 			if (category != null && category.getTasklist().contains(task)) {
 
 				category.getTasklist().remove(task);
+				user.getTaskList().remove(task);
 
 			}
 
+			user.getTaskList().remove(task);
 			taskRepository.deleteById(id);
 
 		} catch (Exception ex) {
@@ -144,59 +141,53 @@ public class TaskServiceImp implements TaskService {
 	}
 
 	@Override
-	public Task editTask(Long id, Long categoryId, Task task) {
+	public void editTask(Long taskId, TaskEditRequest updatedTask) {
 
 		Task exitingTask = null;
 		Category category = null;
-//		System.out.println("category="+task.getCategory().toString());
+
+		
+		System.out.println("updatedCategory"+updatedTask.getCategoryId());
+		System.out.println("updatedTitle"+updatedTask.getTitle());
 
 		try {
 
-			exitingTask = taskRepository.findById(id).orElseThrow(() -> new NoTaskFound("Task Not Found"));
-			Optional<Category> optCategory = categoryRepository.findById(categoryId);
-			if (task.getTitle() != null) {
-				exitingTask.setTitle(task.getTitle());
+			exitingTask = taskRepository.findById(taskId).orElseThrow(() -> new NoTaskFound("Task Not Found"));
+			Optional<Category> optCategory = categoryRepository.findById(updatedTask.getCategoryId());
+			if (updatedTask.getTitle() != null) {
+
+				exitingTask.setTitle(updatedTask.getTitle());
 
 			}
-			if (optCategory.isPresent()) {
-
-				category = optCategory.get();
-
-//				remove task from old categoryTaskList
-
-				if (exitingTask.getCategory() != null) {
-
-					if (!exitingTask.getCategory().getTasklist().isEmpty()) {
-
-						exitingTask.getCategory().getTasklist().remove(exitingTask);
-//                       add new category
-						exitingTask.setCategory(category);
-//				         adding task in newcategoryTaskList
-
-						category.getTasklist().add(exitingTask);
-					}
-
-				}
-				exitingTask.setCategory(category);
-				category.getTasklist().add(exitingTask);
-
-			} else if (task.getCategory() != null) {
-
-//				if u want to add newcategory 
-				Category newCategory = task.getCategory();
-				newCategory = categoryRepository.save(newCategory);
-				exitingTask.setCategory(newCategory);
-				newCategory.getTasklist().add(exitingTask);
-
-			}
-
+			
+			 if(optCategory.isPresent()) { 
+				 category=optCategory.get();
+				 
+				 
+				 if (exitingTask.getCategory() != null) {
+					 
+					 category.getTasklist().remove( exitingTask);
+					 exitingTask.setCategory(category);
+					 category.getTasklist().add(exitingTask);
+					 
+					 
+				 }
+				 else {
+					 exitingTask.setCategory(category);
+					 category.getTasklist().add(exitingTask);
+					 
+				 }
+				 	 		 
+			 }
+			 taskRepository.save(exitingTask);
 		} catch (Exception ex) {
 
 			System.out.println(ex.getMessage());
 
 		}
 
-		return taskRepository.save(exitingTask);
 	}
+
+	
 
 }

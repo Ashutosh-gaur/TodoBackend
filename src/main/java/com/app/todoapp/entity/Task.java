@@ -1,9 +1,9 @@
 package com.app.todoapp.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -12,7 +12,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import lombok.Data;
+
 
 @Entity
 public class Task {
@@ -27,6 +27,12 @@ public class Task {
 	@JoinColumn(name = "category_id")
 	@JsonIgnoreProperties({"tasklist"})
 	private Category category;
+	
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "user_id")
+	@JsonIgnore
+	private UserEntity user;
 
 	public Long getId() {
 		return id;
@@ -69,5 +75,15 @@ public class Task {
 		// TODO Auto-generated method stub
 		return null;
 	}
+
+	public UserEntity getUser() {
+		return user;
+	}
+
+	public void setUser(UserEntity user) {
+		this.user = user;
+	}
+	
+	
 
 }
